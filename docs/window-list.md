@@ -819,6 +819,12 @@ whole, with why and the command that opens the session in a terminal. Words type
 ends first stay until the person closes them or leaves the conversation. A click or a key press meant
 for something else, landing just as the question appears or moves, answers nothing.
 
+- hand: Have the session ask a question while its conversation is read as the page reads an open
+  one, leave the question on the card for about 20 seconds, then pick its second option through the
+  route the card uses. Passes when the question is on the card all that time, bunki takes the
+  answer, and the session goes on with the option that was picked. It draws no page, so it doesn't
+  show how the card looks. Hosted tests can't show it: no real Claude Code takes the answer there,
+  and they write the status record that has bunki keep the question or close it.
 - test: `ui/test/question.test.tsx` "page: the home view shows that a question waits and draws no card, and the conversation draws it" 2f97cb7d267e
 - test: `ui/test/question.test.tsx` "page: an answer posts once with the question's id, then the conversation is read again and the line takes the card's place" 4824e352bf4d
 - test: `ui/test/question.test.tsx` "page: every poll of the open conversation says the page draws questions, once per refresh" ff5ac7890afe
@@ -873,9 +879,9 @@ so and the command is there to select by hand.
 - test: `ui/test/page.test.tsx` "a core that can't receive permission requests says they stay in each terminal" 705655903ba8
 - test: `core/cmd/bunki-core/start_test.go` "TestHookUnavailableDispatchesWithoutPlugin" f9d6dc668a9a
 - test: `ui/test/waiting.test.tsx` "a clipboard that refuses leaves the command to select by hand" 2f7f38c118c4
-- hand: Have the session put one question to the person. Passes when bunki shows it waiting on
-  a question, with the notice and the command that attaches to it, and a message that later
-  declines the question reaches the session exactly once. Hosted tests can't show it: they write
+- hand: Have the session put a question to the person while no window has its conversation
+  open. Passes when bunki shows it waiting on a question, with the notice and the command that
+  attaches to it, and a message that later declines the question reaches the session exactly once. Hosted tests can't show it: they write
   the record that says a session waits on a question, and Claude Code may change it.
 
 ### keep-sessions-after-quitting

@@ -435,16 +435,44 @@ Neither starts `claude`. niwa does, for the session. Any niwa command can also
 start niwa's own session watcher, or replace one that's running. That's niwa's
 behaviour, not a command of this run.
 
-### The order, and the question
+### The order, and the two questions
 
-The question comes right after the start, because only the first prompt asks for
-it. A hook on the machine can refuse the question tool in a turn that a delivered
-message starts, so no message asks for one. `question` sends nothing and tries
-once. It passes when bunki shows the session waiting on a question, with the
-notice and its attach command. It fails when the first turn ended without a
-question, when the time ran out with neither a question nor a confirmed end, or
-when the last look read bunki's list and the session wasn't in it, and says
-which. The run goes on after each of these. The next step doesn't send anything;
+Both questions come right after the start, because only the first prompt asks for
+them. A hook on the machine can refuse the question tool in a turn that a
+delivered message starts, so no message asks for one. The first is answered on
+bunki's card and the second is left to the terminal, so that one can't come first:
+declining it ends the turn.
+
+`choose`, in `choose.go`, answers the first. bunki holds a question for the card
+only while it counts the conversation as open: for 15 seconds (`ViewedFor`) after a
+read such as this run makes, one that names the conversation's start and says
+`questions=1`. A session that has just begun has no start to name. It therefore
+runs a command before it asks, and the run lets go of that command only after two
+such reads. So this step doesn't show what happens to a question asked right at
+the start.
+
+The question then stays on the card for 20 seconds (`standOnCard`), read every
+five as the page does, and the constant's comment says why it isn't answered at
+once. Each of its options goes with a command of its own, and the run picks the
+second. The command the session asks for next says which option it went on with.
+When something is wrong, the step says which: the first turn never showed, which
+is also what a folder Claude Code doesn't trust looks like; the turn ended with
+no question, or none came in time; bunki left the question to the terminal, or
+closed it before the answer; bunki refused the answer, or didn't say that it took
+it; or the session went on with something else, or not at all. `TestChoose` takes each of these.
+
+`question` looks for the second. It first waits until bunki no longer counts the
+conversation as open, and only then lets go of the command ahead of the question.
+It does so when `choose` failed too, so that the question left to the terminal
+still gets a result of its own where the session comes to one.
+
+`question` sends nothing and tries once. It passes when bunki shows the session
+waiting on a question, with the notice and its attach command, and with no
+question on its card: the notice stands beside a held one too. It fails when bunki
+still holds the question for its card at the last look, when the first turn ended
+without a question, when the time ran out with neither a question nor a confirmed
+end, or when the last look read bunki's list and the session wasn't in it, and
+says which. The run goes on after each of these. The next step doesn't send anything;
 the first one after it that does starts with `ready`, which declines a question
 that is open by then with `NEXT`. `turn` decides that a turn has ended, for this
 step and for the messages that are sent once more. It wants two looks in a row
